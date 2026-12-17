@@ -1,0 +1,9 @@
+{
+  "ai_provider": "groq",
+  "groq_api_key": "",
+  "groq_search_model": "openai/gpt-oss-20b",
+  "instagram_business_id": "",
+  "instagram_access_token": "",
+  "gemini_api_key": "",
+  "gemini_model": ""
+}

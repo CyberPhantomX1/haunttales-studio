@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HauntTales Agency Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --bg-panel: #111114;
+      --bg-desk: #18181c;
+      --bg-hover: #202026;
+      --border: #27272a;
+      --border-subtle: rgba(255,255,255,0.06);
+      --text: #fafafa;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245,158,11,0.12);
+      --amber-border: rgba(245,158,11,0.42);
+      --green: #10b981;
+      --green-soft: rgba(16,185,129,0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239,68,68,0.12);
+      --blue: #6366f1;
+      --blue-soft: rgba(99,102,241,0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg-base); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ---------- Topbar ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 12px 24px; background: rgba(17,17,20,0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; font-size: 1rem; }
+    .logo-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 500;
+      color: var(--green); background: var(--green-soft); border: 1px solid rgba(16,185,129,0.3);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .status-pill.busy { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; } 50% { box-shadow: 0 0 0 5px transparent; opacity: 0.55; } }
+
+    .tabs { display: flex; gap: 4px; background: var(--bg-base); border: 1px solid var(--border); padding: 4px; border-radius: 10px; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-2); padding: 8px 14px; border-radius: 7px;
+      font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: .15s; white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--bg-desk); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+    /* ---------- Buttons / Inputs ---------- */
+    .btn {
+      padding: 9px 16px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: .15s; text-decoration: none; white-space: nowrap;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 0.77rem; }
+    .btn-amber { background: var(--amber); color: #1c1203; }
+    .btn-amber:hover { filter: brightness(1.08); }
+    .btn-green { background: var(--green); color: #042f1e; }
+    .btn-green:hover { filter: brightness(1.08); }
+    .btn-danger { background: var(--red-soft); border-color: rgba(239,68,68,.35); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239,68,68,.22); }
+    .btn-ghost { background: var(--bg-desk); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--bg-hover); }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+
+    input[type="text"], select {
+      width: 100%; background: var(--bg-base); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 13px; border-radius: 8px; font-size: 0.88rem; outline: none; transition: border-color .15s;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--amber); }
+    label.fld { display: block; font-size: 0.78rem; color: var(--text-2); margin-bottom: 6px; font-weight: 500; }
+
+    /* ---------- Main Layout ---------- */
+    main { max-width: 1300px; margin: 0 auto; padding: 24px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fade .16s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .section-head h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+    .section-head p { color: var(--text-2); font-size: 0.84rem; margin-top: 3px; }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+
+    /* ---------- 4-Desk Office Grid ---------- */
+    .desk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .desk {
+      background: var(--bg-desk); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, box-shadow .2s;
+    }
+    .desk.working { border-color: var(--amber-border); box-shadow: 0 0 0 1px var(--amber-border), 0 0 22px rgba(245,158,11,0.09); }
+    .desk.waiting { border-color: rgba(99,102,241,.5); }
+    .desk.done { border-color: rgba(16,185,129,.42); }
+    .desk.error { border-color: rgba(239,68,68,.55); }
+    .desk.queued { opacity: .8; }
+    .desk-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .desk-avatar {
+      width: 36px; height: 36px; border-radius: 9px; background: var(--bg-base); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem; margin-bottom: 6px;
+    }
+    .desk-num { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-3); letter-spacing: .07em; }
+    .desk h3 { font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .desk .role { font-size: 0.74rem; color: var(--text-3); line-height: 1.42; margin-top: 2px; }
+    .badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 600; letter-spacing: .05em;
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-3); white-space: nowrap;
+    }
+    .badge.WORKING { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-border); animation: blink 1.4s infinite; }
+    .badge.WAITING { color: #a5b4fc; background: var(--blue-soft); border-color: rgba(99,102,241,.4); }
+    .badge.DONE { color: var(--green); background: var(--green-soft); border-color: rgba(16,185,129,.35); }
+    .badge.ERROR { color: #fca5a5; background: var(--red-soft); border-color: rgba(239,68,68,.4); }
+    .badge.QUEUED { color: var(--text-3); background: rgba(255,255,255,.03); }
+    @keyframes blink { 50% { opacity: .55; } }
+    .task { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-2); min-height: 2.7em; line-height: 1.45; }
+    .bar { height: 5px; background: var(--bg-base); border-radius: 99px; overflow: hidden; border: 1px solid var(--border-subtle); }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--amber); border-radius: 99px; transition: width .45s ease, background .25s; }
+    .desk.done .bar > i { background: var(--green); }
+    .desk.waiting .bar > i { background: var(--blue); }
+    .desk.error .bar > i { background: var(--red); }
+    .desk-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.73rem; color: var(--text-3); }
+    .desk-meta b { color: var(--text); font-weight: 600; }
+
+    /* ---------- Pipeline Stepper ---------- */
+    .stepper {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 16px; padding: 10px 12px; background: var(--bg-base);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 0.76rem;
+    }
+    .step-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--text-3); background: var(--bg-panel);
+    }
+    .step-chip.active { color: var(--amber); border-color: var(--amber-border); background: var(--amber-soft); font-weight: 600; }
+    .step-chip.done { color: var(--green); border-color: rgba(16,185,129,.4); background: var(--green-soft); }
+    .step-chip.err { color: #fca5a5; border-color: rgba(239,68,68,.45); background: var(--red-soft); }
+    .step-arrow { color: var(--text-3); font-size: 0.72rem; }
+
+    /* ---------- Founder Desk + Log ---------- */
+    .floor-bottom { display: grid; grid-template-columns: 7fr 3fr; gap: 16px; align-items: start; }
+    .founder-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .founder-title { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .tag {
+      font-size: 0.69rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--amber);
+      background: var(--amber-soft); border: 1px solid var(--amber-border); padding: 3px 9px; border-radius: 999px;
+    }
+    .tag.done { color: var(--green); background: var(--green-soft); border-color: rgba(16,185,129,.35); }
+    .tag.err { color: #fca5a5; background: var(--red-soft); border-color: rgba(239,68,68,.4); }
+
+    .toast { display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.83rem; background: var(--amber-soft); border: 1px solid var(--amber-border); color: #fde68a; line-height: 1.5; }
+    .toast.ok { background: var(--green-soft); border-color: rgba(16,185,129,.35); color: #a7f3d0; }
+    .toast.error { background: var(--red-soft); border-color: rgba(239,68,68,.4); color: #fca5a5; }
+
+    .control-box {
+      background: var(--bg-desk); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .input-grid { display: grid; grid-template-columns: 1fr 190px; gap: 10px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hint { font-size: 0.78rem; color: var(--text-3); line-height: 1.5; }
+
+    .topic-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 4px; }
+    .topic-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .topic-card:hover { border-color: var(--amber-border); }
+    .topic-card .t { font-weight: 600; font-size: 0.9rem; }
+    .topic-card .h { font-size: 0.8rem; color: #e4e4e7; border-left: 3px solid var(--amber); padding-left: 8px; line-height: 1.45; }
+    .topic-card .w { font-size: 0.74rem; color: var(--text-3); }
+
+    /* ---------- Output Tabs ---------- */
+    .seg { display: inline-flex; background: var(--bg-base); border: 1px solid var(--border); padding: 4px; border-radius: 10px; margin-bottom: 14px; gap: 4px; flex-wrap: wrap; }
+    .seg-btn { background: transparent; border: none; color: var(--text-2); padding: 7px 13px; border-radius: 7px; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+    .seg-btn.active { background: var(--bg-desk); color: var(--text); font-weight: 600; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .out-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    /* ---------- Log ---------- */
+    .log-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; font-size: 0.9rem; }
+    .log {
+      background: #070709; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      height: 520px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.6;
+    }
+    .log-line { color: var(--text-2); margin-bottom: 4px; word-break: break-word; }
+    .log-line .ts { color: var(--text-3); }
+    .log-line .who { color: var(--amber); }
+    .log-line.ok .who { color: var(--green); }
+    .log-line.err { color: #fca5a5; }
+
+    /* ---------- Markdown ---------- */
+    .md { line-height: 1.66; font-size: 0.9rem; color: #e4e4e7; }
+    .md h1 { font-size: 1.25rem; margin: 6px 0 12px; }
+    .md h2 { font-size: 1.08rem; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle); }
+    .md h3 { font-size: 0.95rem; color: var(--amber); margin: 18px 0 8px; }
+    .md p { margin-bottom: 10px; }
+    .md ul, .md ol { margin: 0 0 12px 20px; }
+    .md strong { color: var(--text); }
+    .code-box { position: relative; margin: 8px 0 16px; }
+    pre {
+      background: #070709; border: 1px solid var(--border); border-radius: 8px; padding: 14px 72px 14px 14px;
+      white-space: pre-wrap; word-break: break-word; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.55; color: #f4f4f5;
+    }
+    .copy-btn {
+      position: absolute; top: 9px; right: 9px; background: var(--bg-desk); border: 1px solid var(--border);
+      color: var(--text-2); font-size: 0.73rem; font-weight: 500; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--text); border-color: var(--text-2); }
+
+    /* ---------- Analytics / Tables / Video ---------- */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-t { font-size: 0.75rem; color: var(--text-3); }
+    .kpi-n { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .chart-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; }
+    .empty { padding: 30px 16px; text-align: center; color: var(--text-3); font-size: 0.86rem; border: 1px dashed var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { text-align: left; padding: 10px 12px; color: var(--text-3); font-weight: 500; border-bottom: 1px solid var(--border); font-size: 0.76rem; white-space: nowrap; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sorted { color: var(--amber); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-2); }
+    td:first-child { color: var(--text); font-weight: 500; min-width: 220px; }
+    .t-body { background: #070709; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; line-height: 1.65; font-size: 0.88rem; color: #e4e4e7; white-space: pre-wrap; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+
+    @media (max-width: 1120px) { .desk-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 960px) { .floor-bottom, .charts, .form-grid { grid-template-columns: 1fr; } .log { height: 280px; } }
+    @media (max-width: 720px) {
+      .topbar { padding: 12px 14px; }
+      main { padding: 14px; }
+      .input-grid { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) { .desk-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Top Navigation ===== -->
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      <span>HauntTales Studio</span>
+      <span class="status-pill" id="globalPill"><span class="pulse"></span><span id="globalPillText">4 Desks Ready</span></span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="floor" onclick="switchView('floor', this)">🏢 Office Floor</button>
+      <button class="tab-btn" data-view="video" onclick="switchView('video', this)">🎬 Video Studio</button>
+      <button class="tab-btn" data-view="analytics" onclick="switchView('analytics', this)">📊 Analytics Room</button>
+      <button class="tab-btn" data-view="archive" onclick="switchView('archive', this)">🗂️ Saved Archive</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ===== VIEW 1: OFFICE FLOOR ===== -->
+    <section id="view-floor" class="view active">
+      <div class="section-head">
+        <div>
+          <h2>Office Floor — 4 Specialized Desks</h2>
+          <p>Seedha sequence: Topic select karo → Desk 02 (Long Video) → Desk 03 (Short Reel) → Desk 04 (Gemini SEO) → Auto Save.</p>
+        </div>
+      </div>
+
+      <!-- 4 Desks -->
+      <div class="desk-grid">
+        <div class="desk" id="desk1">
+          <div class="desk-top">
+            <div>
+              <div class="desk-avatar">🔍</div>
+              <div class="desk-num">DESK 01 · AGENT 1 & 2</div>
+            </div>
+            <span class="badge" id="badge1">IDLE</span>
+          </div>
+          <div>
+            <h3>IG Insights & Hook Analyst</h3>
+            <div class="role">Instagram API + Whisper transcripts + Hook DNA</div>
+          </div>
+          <div class="task" id="task1">Standing by.</div>
+          <div class="bar"><i id="bar1"></i></div>
+          <div class="desk-meta">
+            <span>Reels: <b id="d1Reels">0</b> · Sync: <b id="d1Sync">Never</b></span>
+            <button class="btn btn-ghost btn-sm" id="d1SyncBtn" onclick="syncInstagram('desk')">Sync IG</button>
+          </div>
+        </div>
+
+        <div class="desk" id="desk2">
+          <div class="desk-top">
+            <div>
+              <div class="desk-avatar">📜</div>
+              <div class="desk-num">DESK 02 · AGENT 3</div>
+            </div>
+            <span class="badge" id="badge2">IDLE</span>
+          </div>
+          <div>
+            <h3>Kumaoni Scriptwriter</h3>
+            <div class="role">Story Plan + 16:9 YouTube scene-by-scene (Groq)</div>
+          </div>
+          <div class="task" id="task2">Waiting for your topic.</div>
+          <div class="bar"><i id="bar2"></i></div>
+          <div class="desk-meta"><span>YouTube · 16:9</span></div>
+        </div>
+
+        <div class="desk" id="desk3">
+          <div class="desk-top">
+            <div>
+              <div class="desk-avatar">📱</div>
+              <div class="desk-num">DESK 03 · AGENT 4</div>
+            </div>
+            <span class="badge" id="badge3">IDLE</span>
+          </div>
+          <div>
+            <h3>Reels & Funnel Strategist</h3>
+            <div class="role">45s cliffhanger 9:16 Reel + visual prompts (Groq)</div>
+          </div>
+          <div class="task" id="task3">Standing by.</div>
+          <div class="bar"><i id="bar3"></i></div>
+          <div class="desk-meta"><span>Instagram · 9:16</span></div>
+        </div>
+
+        <div class="desk" id="desk4">
+          <div class="desk-top">
+            <div>
+              <div class="desk-avatar">🏷️</div>
+              <div class="desk-num">DESK 04 · AGENT 5</div>
+            </div>
+            <span class="badge" id="badge4">IDLE</span>
+          </div>
+          <div>
+            <h3>SEO & Hashtag Strategist</h3>
+            <div class="role">Separate YouTube SEO & Instagram SEO (Gemini)</div>
+          </div>
+          <div class="task" id="task4">Standing by.</div>
+          <div class="bar"><i id="bar4"></i></div>
+          <div class="desk-meta"><span>YouTube + IG · Gemini</span></div>
+        </div>
+      </div>
+
+      <div class="floor-bottom">
+        <!-- Founder's Review & Control Desk -->
+        <div class="panel">
+          <div class="founder-head">
+            <div class="founder-title">
+              <span>🪑 Founder's Control Desk</span>
+              <span class="tag" id="runStatusTag">Ready</span>
+            </div>
+            <div class="actions">
+              <button class="btn btn-danger btn-sm" id="stopBtn" style="display:none;" onclick="requestStop()">⏹ Stop After Current Step</button>
+              <button class="btn btn-amber btn-sm" id="resumeBtn" style="display:none;" onclick="runPipeline()">↻ Resume Pipeline</button>
+              <button class="btn btn-ghost btn-sm" id="resetBtn" onclick="resetEpisode()">＋ Reset / New Episode</button>
+            </div>
+          </div>
+
+          <!-- Clear Visual Stepper -->
+          <div class="stepper">
+            <span class="step-chip" id="st-plan">1. Plan</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" id="st-long">2. Long Video</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" id="st-short">3. Short Reel</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" id="st-seo">4. Gemini SEO</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" id="st-save">5. Saved</span>
+          </div>
+
+          <div id="floorStatus" class="toast"></div>
+
+          <!-- Single Clear Input Area (Always visible when idle/setup) -->
+          <div id="setupBox" class="control-box">
+            <div class="input-grid">
+              <div>
+                <label class="fld" for="topicInput">Episode Topic (Apna topic likho ya AI se suggest karao)</label>
+                <input type="text" id="topicInput" placeholder="e.g. Jeetu Bagdwal, Golu Devta, Haat Kalika..." />
+              </div>
+              <div>
+                <label class="fld" for="minutesSelect">YouTube Length</label>
+                <select id="minutesSelect">
+                  <option value="10">10 min (~60 scenes)</option>
+                  <option value="11" selected>11 min (~66 scenes)</option>
+                  <option value="12">12 min (~72 scenes)</option>
+                </select>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-amber" id="startBtn" onclick="startEpisode()">▶ Start Episode (Auto Desk 02 → 03 → 04)</button>
+              <button class="btn btn-ghost" id="researchBtn" onclick="runResearch()">🔍 Research Real Story (Gemini)</button>
+              <button class="btn btn-ghost" id="suggestBtn" onclick="suggestTopics()">💡 Suggest 5 Topics</button>
+            </div>
+            <div class="hint">Tip: Topic type karke "Start Episode" dabao — jab tak aap khud click nahi karoge kuch bhi apne aap start nahi hoga.</div>
+            <div id="topicCards" class="topic-cards" style="display:none;"></div>
+            <div id="preResearchBox" style="display:none; margin-top:8px; background:var(--bg-panel); border:1px solid var(--border); border-radius:10px; padding:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <span class="tag">🔍 Gemini Uttarakhand Research Dossier</span>
+                <button class="btn btn-ghost btn-sm" onclick="copyText(lastResearch, this)">Copy Research</button>
+              </div>
+              <div id="preResearchBody" class="md"></div>
+            </div>
+          </div>
+
+          <!-- Output Tabs Area -->
+          <div id="outputBox" style="display:none;">
+            <div class="out-tools">
+              <div class="seg" style="margin-bottom:0;">
+                <button class="seg-btn active" data-pane="long" onclick="switchOutTab('long', this)">🎥 Long Video (16:9)</button>
+                <button class="seg-btn" data-pane="short" onclick="switchOutTab('short', this)">📱 Short Reel (9:16)</button>
+                <button class="seg-btn" data-pane="seo" onclick="switchOutTab('seo', this)">🏷️ SEO & Hashtags</button>
+                <button class="seg-btn" data-pane="research" onclick="switchOutTab('research', this)">🔍 Research</button>
+                <button class="seg-btn" data-pane="plan" onclick="switchOutTab('plan', this)">🧭 Story Plan</button>
+              </div>
+              <div class="actions">
+                <button class="btn btn-ghost btn-sm" id="rerunSeoBtn" onclick="runSeoOnly()">↻ Run Gemini SEO Only</button>
+                <button class="btn btn-ghost btn-sm" onclick="copyAll(this)">Copy Tab</button>
+                <button class="btn btn-ghost btn-sm" onclick="downloadCurrent()">Download .md</button>
+              </div>
+            </div>
+
+            <div id="out-long" class="pane active md"><div class="empty">Waiting for Desk 02...</div></div>
+            <div id="out-short" class="pane md"><div class="empty">Waiting for Desk 03...</div></div>
+            <div id="out-seo" class="pane md"><div class="empty">Waiting for Desk 04 (Gemini SEO)...</div></div>
+            <div id="out-research" class="pane md"><div class="empty">No research run yet. Click "Research Real Story (Gemini)" before starting.</div></div>
+            <div id="out-plan" class="pane md"><div class="empty">Waiting for Story Plan...</div></div>
+          </div>
+        </div>
+
+        <!-- Live Activity Log -->
+        <div>
+          <div class="log-head">
+            <span>📡 Live Office Activity</span>
+            <button class="btn btn-ghost btn-sm" onclick="clearLog()">Clear</button>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 2: VIDEO STUDIO (Tool 2) ===== -->
+    <section id="view-video" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Video Studio (Tool 2 — Auto MP4 Assembler)</h2>
+          <p>Apne 2D horror images + ElevenLabs MP3 se seedha Ken Burns zoom & crossfade wali MP4 video render karein.</p>
+        </div>
+      </div>
+
+      <div id="videoStatus" class="toast"></div>
+
+      <div class="panel">
+        <div class="form-grid">
+          <div>
+            <label class="fld" for="vidRatio">Video Format</label>
+            <select id="vidRatio">
+              <option value="9:16" selected>9:16 — Instagram Reel (1080x1920)</option>
+              <option value="16:9">16:9 — YouTube Long Video (1920x1080)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld" for="vidImages">Images Folder Path</label>
+            <input type="text" id="vidImages" value="inputs/images" />
+          </div>
+          <div>
+            <label class="fld" for="vidVoice">Voiceover Audio Path (ElevenLabs MP3/WAV)</label>
+            <input type="text" id="vidVoice" value="inputs/voiceover.mp3" />
+          </div>
+          <div>
+            <label class="fld" for="vidBgm">Background Music Path (Optional)</label>
+            <input type="text" id="vidBgm" value="inputs/bgm.mp3" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-amber" id="renderVidBtn" onclick="renderVideo()">🎬 Render Final MP4</button>
+        </div>
+        <p class="hint" style="margin-top:12px;">Output MP4 automatically <code>outputs/</code> folder mein save hogi. Background music agar file exist nahi karti toh safely skip ho jayega.</p>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 3: ANALYTICS ROOM ===== -->
+    <section id="view-analytics" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Analytics Room</h2>
+          <p id="syncMeta">Loading cached Instagram insights...</p>
+        </div>
+        <button class="btn btn-amber" id="syncBtn" onclick="syncInstagram('room')">Sync IG & Analyze Hooks</button>
+      </div>
+
+      <div id="analyticsStatus" class="toast"></div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-t">Tracked Reels</div><div class="kpi-n" id="kpiPosts">0</div></div>
+        <div class="kpi"><div class="kpi-t">Total Views</div><div class="kpi-n" id="kpiViews">0</div></div>
+        <div class="kpi"><div class="kpi-t">Total Shares</div><div class="kpi-n" id="kpiShares">0</div></div>
+        <div class="kpi"><div class="kpi-t">Total Saves</div><div class="kpi-n" id="kpiSaves">0</div></div>
+      </div>
+
+      <div class="charts">
+        <div class="panel">
+          <div class="chart-title">Top 10 Reels by Views</div>
+          <canvas id="viewsChart" height="200"></canvas>
+          <div id="viewsEmpty" class="empty" style="display:none;">Abhi koi reel data nahi hai.</div>
+        </div>
+        <div class="panel">
+          <div class="chart-title">Top 10 Reels by Shares & Saves</div>
+          <canvas id="engageChart" height="200"></canvas>
+          <div id="engageEmpty" class="empty" style="display:none;">Abhi koi reel data nahi hai.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="seg">
+          <button class="seg-btn active" onclick="switchAnTab('report', this)">AI Hook Report</button>
+          <button class="seg-btn" onclick="switchAnTab('transcripts', this)">Whisper Transcripts</button>
+          <button class="seg-btn" onclick="switchAnTab('table', this)">All Reels</button>
+        </div>
+
+        <div id="an-report" class="pane active md"></div>
+
+        <div id="an-transcripts" class="pane">
+          <div id="transEmpty" class="empty" style="display:none;">Koi transcript nahi mila. "Sync IG" dabao.</div>
+          <div id="transWrap">
+            <select id="reelSelect" onchange="renderTranscript()"></select>
+            <div id="transMeta" class="mono" style="margin-top:10px; font-size:0.77rem; color:var(--amber);"></div>
+            <div class="actions" style="margin-top:10px;">
+              <button class="btn btn-ghost btn-sm" onclick="copyCurrent('hook', this)">Copy Hook</button>
+              <button class="btn btn-ghost btn-sm" onclick="copyCurrent('transcript', this)">Copy Transcript</button>
+              <a id="transLink" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Reel</a>
+            </div>
+            <div id="transBody" class="t-body"></div>
+          </div>
+        </div>
+
+        <div id="an-table" class="pane">
+          <input type="text" id="tableFilter" placeholder="Search hooks or spoken transcripts..." oninput="renderTable()" style="margin-bottom:12px;" />
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hook Line</th>
+                  <th class="sortable" data-key="date" onclick="sortBy('date')">Date</th>
+                  <th class="sortable sorted" data-key="views" onclick="sortBy('views')">Views</th>
+                  <th class="sortable" data-key="shares" onclick="sortBy('shares')">Shares</th>
+                  <th class="sortable" data-key="saved" onclick="sortBy('saved')">Saves</th>
+                  <th class="sortable" data-key="likes" onclick="sortBy('likes')">Likes</th>
+                  <th class="sortable" data-key="comments" onclick="sortBy('comments')">Comments</th>
+                  <th class="sortable" data-key="rate" onclick="sortBy('rate')">Share Rate</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div id="tableEmpty" class="empty" style="display:none; margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 4: ARCHIVE ===== -->
+    <section id="view-archive" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Saved Output Archive</h2>
+          <p>Pehle save kiye hue saare production packages (Long + Short + SEO) yahan milenge.</p>
+        </div>
+        <button class="btn btn-ghost" onclick="loadArchiveList()">Refresh List</button>
+      </div>
+      <div class="panel">
+        <select id="archiveSelect" onchange="loadArchiveFile()" style="margin-bottom:16px;"></select>
+        <div id="archivePreview" class="md"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ================= Global State ================= */
+    let activeJob = null;   // null or string describing currently running task
+    let stopRequested = false;
+    let run = null;
+    let suggested = [];
+    let shownTopics = [];
+    let curOutTab = 'long';
+    let lastResearch = '';
+
+    let cachedPosts = [];
+    let transcriptList = [];
+    let visibleRows = [];
+    let viewsChart = null;
+    let engageChart = null;
+    let sortKey = 'views';
+    let sortDir = 'desc';
+
+    const BADGE_TEXT = {
+      IDLE: 'IDLE', QUEUED: 'QUEUED', WORKING: 'WORKING...',
+      WAITING: 'YOUR TURN', DONE: 'DONE', ERROR: 'ERROR'
+    };
+
+    /* ================= Utilities ================= */
+    function $(id) { return document.getElementById(id); }
+    function num(v) { return Number(v || 0); }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function cut(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n) + '...' : t; }
+    function getLink(p) {
+      const l = p.permalink || p.url || p.link || '';
+      return /^https?:\/\//i.test(l) ? l : '';
+    }
+    function dateVal(p) {
+      const d = p.timestamp || p.date || p.posted_at || p.created_at || '';
+      const t = d ? new Date(d).getTime() : NaN;
+      return isNaN(t) ? 0 : t;
+    }
+    function fmtDate(p) {
+      const t = dateVal(p);
+      return t ? new Date(t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+    }
+    function rateVal(p) { const v = num(p.views); return v > 0 ? num(p.shares) / v * 100 : 0; }
+
+    function setGlobalBusy(label) {
+      activeJob = label;
+      const pill = $('globalPill');
+      const txt = $('globalPillText');
+      if (label) {
+        pill.classList.add('busy');
+        txt.innerText = label;
+      } else {
+        pill.classList.remove('busy');
+        txt.innerText = '4 Desks Ready';
+      }
+      ['startBtn', 'researchBtn', 'suggestBtn', 'd1SyncBtn', 'syncBtn', 'rerunSeoBtn', 'renderVidBtn'].forEach(id => {
+        const el = $(id);
+        if (el) el.disabled = !!label;
+      });
+    }
+
+    function guardBusy(toastId) {
+      if (!activeJob) return false;
+      toast(toastId || 'floorStatus', 'Abhi "' + activeJob + '" chal raha hai. Pehle usko khatam hone dein (ya Stop dabayein).', 'error');
+      return true;
+    }
+
+    function toast(id, msg, mode) {
+      const el = $(id);
+      if (!el) return;
+      el.style.display = 'block';
+      el.className = 'toast' + (mode === 'error' ? ' error' : mode === 'ok' ? ' ok' : '');
+      el.innerText = msg;
+    }
+    function hideToast(id) { const el = $(id); if (el) el.style.display = 'none'; }
+
+    function ts() { return new Date().toLocaleTimeString('en-GB', { hour12: false }); }
+    function log(who, msg, kind) {
+      const box = $('log');
+      const line = document.createElement('div');
+      line.className = 'log-line' + (kind ? ' ' + kind : '');
+      line.innerHTML = '<span class="ts">[' + ts() + ']</span> <span class="who">' + esc(who) + ':</span> ' + esc(msg);
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+    }
+    function clearLog() { $('log').innerHTML = ''; }
+
+    function copyText(text, btn) {
+      const orig = btn ? btn.innerText : '';
+      const done = () => { if (btn) { btn.innerText = 'Copied!'; setTimeout(() => btn.innerText = orig, 1300); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text, done));
+      } else legacyCopy(text, done);
+    }
+    function legacyCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+
+    function renderMd(containerId, md) {
+      const c = $(containerId);
+      if (!md) { c.innerHTML = '<div class="empty">Abhi koi output nahi hai.</div>'; return; }
+      c.innerHTML = marked.parse(md);
+      c.querySelectorAll('pre').forEach(pre => {
+        const w = document.createElement('div');
+        w.className = 'code-box';
+        pre.parentNode.insertBefore(w, pre);
+        w.appendChild(pre);
+        const b = document.createElement('button');
+        b.className = 'copy-btn';
+        b.innerText = 'Copy';
+        b.onclick = () => copyText(pre.innerText, b);
+        w.appendChild(b);
+      });
+    }
+
+    async function apiPost(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body || {})
+      });
+      if (res.status === 404 && url === '/api/agent/seo') {
+        throw new Error('Backend mein /api/agent/seo nahi mila. Pehle "python install_gemini_seo.py" chalayein aur app.py restart karein.');
+      }
+      let data;
+      try { data = await res.json(); } catch (e) { throw new Error('Server error ' + res.status); }
+      if (data.status !== 'ok') throw new Error(data.message || 'Unknown error');
+      return data;
+    }
+
+    /* ================= Desks & Stepper ================= */
+    function setDesk(n, state, task, pct) {
+      const desk = $('desk' + n);
+      desk.className = 'desk ' + state.toLowerCase();
+      const badge = $('badge' + n);
+      badge.className = 'badge ' + state;
+      badge.innerText = BADGE_TEXT[state] || state;
+      if (task != null) $('task' + n).innerText = task;
+      if (pct != null) $('bar' + n).style.width = pct + '%';
+    }
+    function setStep(key, state) {
+      const el = $('st-' + key);
+      if (!el) return;
+      el.className = 'step-chip' + (state ? ' ' + state : '');
+    }
+    function resetSteps() {
+      ['plan', 'long', 'short', 'seo', 'save'].forEach(k => setStep(k, ''));
+    }
+    function setRunTag(text, mode) {
+      const el = $('runStatusTag');
+      el.innerText = text;
+      el.className = 'tag' + (mode ? ' ' + mode : '');
+    }
+
+    /* ================= Navigation ================= */
+    function switchView(name, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      $('view-' + name).classList.add('active');
+      (btn || document.querySelector('.tab-btn[data-view="' + name + '"]')).classList.add('active');
+      if (name === 'analytics') loadAnalytics(false);
+      if (name === 'archive') loadArchiveList();
+    }
+    function switchOutTab(name, btn) {
+      curOutTab = name;
+      document.querySelectorAll('#outputBox .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else {
+        const match = document.querySelector('#outputBox .seg-btn[data-pane="' + name + '"]');
+        if (match) match.classList.add('active');
+      }
+      ['long', 'short', 'seo', 'research', 'plan'].forEach(p => $('out-' + p).classList.toggle('active', p === name));
+    }
+    function switchAnTab(name, btn) {
+      document.querySelectorAll('#view-analytics .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['report', 'transcripts', 'table'].forEach(p => $('an-' + p).classList.toggle('active', p === name));
+    }
+
+    /* ================= Episode Control ================= */
+    function resetEpisode() {
+      if (guardBusy('floorStatus')) return;
+      run = null;
+      stopRequested = false;
+      $('setupBox').style.display = 'flex';
+      $('outputBox').style.display = 'none';
+      $('resumeBtn').style.display = 'none';
+      $('stopBtn').style.display = 'none';
+      $('topicCards').style.display = 'none';
+      $('preResearchBox').style.display = 'none';
+      lastResearch = '';
+      hideToast('floorStatus');
+      resetSteps();
+      setRunTag('Ready', '');
+      setDesk(2, 'WAITING', 'Waiting for your topic.', 0);
+      setDesk(3, 'IDLE', 'Standing by.', 0);
+      setDesk(4, 'IDLE', 'Standing by.', 0);
+    }
+
+    function requestStop() {
+      if (!activeJob) return;
+      stopRequested = true;
+      toast('floorStatus', 'Stop requested — current step khatam hote hi pipeline ruk jayegi. Baad mein Resume kar sakte ho.', '');
+      log('Founder', 'Stop requested after current step.');
+    }
+
+    async function runResearch() {
+      if (guardBusy('floorStatus')) return;
+      const topic = $('topicInput').value.trim();
+      if (!topic) {
+        toast('floorStatus', 'Pehle Topic box mein Uttarakhand/Kumaoni topic likho (e.g. Jeetu Bagdwal, Haat Kalika).', 'error');
+        $('topicInput').focus();
+        return;
+      }
+      setGlobalBusy('Gemini: Researching Real Story');
+      hideToast('floorStatus');
+      setDesk(1, 'WORKING', 'Researching real Uttarakhand facts for "' + topic + '"...', 35);
+      log('Gemini Research', 'Searching real Uttarakhand folklore & locations for "' + topic + '"...');
+      try {
+        const d = await apiPost('/api/agent/research', { topic });
+        lastResearch = d.research_md || '';
+        renderMd('preResearchBody', lastResearch);
+        renderMd('out-research', lastResearch);
+        $('preResearchBox').style.display = 'block';
+        setDesk(1, 'DONE', 'Real story research ready.', 100);
+        log('Gemini Research', 'Research dossier ready & saved to outputs/research_latest.md', 'ok');
+        toast('floorStatus', 'Real Uttarakhand research ready! Neeche padh kar "Start Episode" dabao.', 'ok');
+      } catch (e) {
+        setDesk(1, 'ERROR', e.message, 0);
+        toast('floorStatus', 'Research error: ' + e.message, 'error');
+        log('Gemini Research', 'Failed: ' + e.message, 'err');
+      } finally {
+        setGlobalBusy(null);
+      }
+    }
+
+    async function suggestTopics() {
+      if (guardBusy('floorStatus')) return;
+      setGlobalBusy('Desk 02: Suggesting Topics');
+      hideToast('floorStatus');
+      setDesk(2, 'WORKING', 'Finding 5 fresh Kumaoni horror ideas...', 35);
+      log('Desk 02', 'Generating 5 fresh topic ideas...');
+      try {
+        const d = await apiPost('/api/agent/topics', { rejected_topics: shownTopics });
+        suggested = d.topics || [];
+        suggested.forEach(t => shownTopics.push(t.title));
+        const box = $('topicCards');
+        box.innerHTML = suggested.map((t, i) =>
+          '<div class="topic-card"><div class="t">' + esc(t.title) + '</div>' +
+          (t.hook ? '<div class="h">' + esc(t.hook) + '</div>' : '') +
+          (t.why ? '<div class="w">' + esc(t.why) + '</div>' : '') +
+          '<button class="btn btn-green btn-sm" onclick="selectTopicCard(' + i + ')">Select This Topic</button></div>'
+        ).join('');
+        box.style.display = 'grid';
+        setDesk(2, 'WAITING', 'Pick any topic card, then click Start Episode.', 0);
+        log('Desk 02', suggested.length + ' topic ideas ready.', 'ok');
+      } catch (e) {
+        setDesk(2, 'ERROR', e.message, 0);
+        toast('floorStatus', 'Topic suggest error: ' + e.message, 'error');
+        log('Desk 02', 'Topic suggestion failed: ' + e.message, 'err');
+      } finally {
+        setGlobalBusy(null);
+      }
+    }
+
+    function selectTopicCard(i) {
+      const t = suggested[i];
+      if (!t) return;
+      $('topicInput').value = t.title;
+      toast('floorStatus', 'Topic selected: "' + t.title + '". Ab "Start Episode" button dabao jab ready ho.', 'ok');
+    }
+
+    function startEpisode() {
+      if (guardBusy('floorStatus')) return;
+      const topic = $('topicInput').value.trim();
+      if (!topic) {
+        toast('floorStatus', 'Pehle upar box mein apna topic likho (ya "Suggest 5 Topics" dabao).', 'error');
+        $('topicInput').focus();
+        return;
+      }
+      const minutes = Number($('minutesSelect').value) || 11;
+      run = {
+        topic, minutes, plan: '', total: 0, totalBatches: 0, batchSize: 4,
+        batchesDone: 0, long: '', short: '', seo: '', savedPath: ''
+      };
+      stopRequested = false;
+      $('setupBox').style.display = 'none';
+      $('outputBox').style.display = 'block';
+      ['out-long', 'out-short', 'out-seo', 'out-plan'].forEach(id => $(id).innerHTML = '<div class="empty">Waiting...</div>');
+      if (lastResearch) renderMd('out-research', lastResearch);
+      resetSteps();
+      log('Founder', 'Episode locked: "' + topic + '" (' + minutes + ' min).', 'ok');
+      runPipeline();
+    }
+
+    async function runPipeline() {
+      if (guardBusy('floorStatus') || !run) return;
+      stopRequested = false;
+      $('resumeBtn').style.display = 'none';
+      $('stopBtn').style.display = 'inline-flex';
+      hideToast('floorStatus');
+      setRunTag('Running', '');
+      let curDesk = 2;
+
+      try {
+        /* 1. Story Plan */
+        if (!run.plan) {
+          curDesk = 2;
+          setGlobalBusy('Desk 02: Story Plan');
+          setStep('plan', 'active');
+          setDesk(2, 'WORKING', 'Creating story plan for "' + run.topic + '"...', 8);
+          setDesk(3, 'QUEUED', 'Waiting for Desk 02...', 0);
+          setDesk(4, 'QUEUED', 'Waiting for Desk 03...', 0);
+          log('Desk 02', 'Building story plan...');
+          const p = await apiPost('/api/agent/plan', { topic: run.topic, minutes: run.minutes });
+          run.plan = p.plan_md;
+          run.total = p.total_scenes;
+          run.totalBatches = p.total_batches;
+          run.batchSize = p.batch_size;
+          renderMd('out-plan', run.plan);
+          setStep('plan', 'done');
+          log('Desk 02', 'Plan ready (' + run.total + ' scenes, ' + run.totalBatches + ' batches).', 'ok');
+          if (stopRequested) throw new Error('Stopped by user after Story Plan.');
+        }
+
+        /* 2. Long Video Batches */
+        while (run.batchesDone < run.totalBatches) {
+          curDesk = 2;
+          const b = run.batchesDone + 1;
+          const a = (b - 1) * run.batchSize + 1;
+          const z = Math.min(a + run.batchSize - 1, run.total);
+          setGlobalBusy('Desk 02: Batch ' + b + '/' + run.totalBatches);
+          setStep('long', 'active');
+          setDesk(2, 'WORKING', 'Writing Scenes ' + a + '-' + z + ' of ' + run.total + ' (Batch ' + b + '/' + run.totalBatches + ')...', (run.batchesDone / run.totalBatches) * 100 + 3);
+          log('Desk 02', 'Writing Scenes ' + a + '-' + z + '...');
+          const d = await apiPost('/api/agent/story', {
+            plan_md: run.plan, topic: run.topic, total_scenes: run.total, batch: b, previous_md: run.long
+          });
+          run.long = (run.long ? run.long + '\n\n' : '') + d.scenes_md;
+          run.batchesDone = b;
+          renderMd('out-long', run.long);
+          setDesk(2, 'WORKING', 'Completed Scenes ' + a + '-' + z + '.', (b / run.totalBatches) * 100);
+          log('Desk 02', 'Scenes ' + a + '-' + z + ' done.', 'ok');
+          if (stopRequested) throw new Error('Stopped by user after Batch ' + b + '.');
+        }
+        setDesk(2, 'DONE', 'All ' + run.total + ' scenes delivered.', 100);
+        setStep('long', 'done');
+
+        /* 3. Short Reel */
+        if (!run.short) {
+          curDesk = 3;
+          setGlobalBusy('Desk 03: Short Reel');
+          setStep('short', 'active');
+          setDesk(3, 'WORKING', 'Writing 45s 9:16 Reel + visual prompts...', 35);
+          log('Desk 03', 'Generating Instagram Short Reel...');
+          const d = await apiPost('/api/agent/short', {
+            long_md: run.long, plan_md: run.plan, total_scenes: run.total, minutes: run.minutes
+          });
+          run.short = d.short_md;
+          renderMd('out-short', run.short);
+          setDesk(3, 'DONE', '9:16 Reel package delivered.', 100);
+          setStep('short', 'done');
+          log('Desk 03', 'Short Reel complete.', 'ok');
+          if (stopRequested) throw new Error('Stopped by user after Short Reel.');
+        }
+
+        /* 4. Gemini SEO */
+        if (!run.seo) {
+          curDesk = 4;
+          setGlobalBusy('Desk 04: Gemini SEO');
+          setStep('seo', 'active');
+          setDesk(4, 'WORKING', 'Generating YouTube & Instagram SEO via Gemini...', 40);
+          log('Desk 04', 'Calling Gemini for separate YouTube & Instagram SEO...');
+          const seoRes = await apiPost('/api/agent/seo', {
+            topic: run.topic, plan_md: run.plan, long_md: run.long, short_md: run.short
+          });
+          run.seo = seoRes.seo_md;
+          renderMd('out-seo', run.seo);
+          setDesk(4, 'DONE', 'YouTube & Instagram SEO delivered.', 100);
+          setStep('seo', 'done');
+          log('Desk 04', 'Gemini SEO & hashtags complete.', 'ok');
+        }
+
+        /* 5. Auto Save */
+        curDesk = 0;
+        setGlobalBusy('Saving Package');
+        setStep('save', 'active');
+        const s = await apiPost('/api/agent/save', {
+          topic: run.topic, plan_md: run.plan, long_md: run.long, short_md: run.short, seo_md: run.seo
+        });
+        run.savedPath = s.saved_path;
+        setStep('save', 'done');
+        setRunTag('Complete', 'done');
+        log('Founder', 'Saved full package to ' + s.saved_path, 'ok');
+        toast('floorStatus', 'Production complete! Saved to ' + s.saved_path, 'ok');
+      } catch (e) {
+        if (curDesk) setDesk(curDesk, 'ERROR', e.message, null);
+        if (curDesk === 2) setStep(run.plan ? 'long' : 'plan', 'err');
+        if (curDesk === 3) setStep('short', 'err');
+        if (curDesk === 4) setStep('seo', 'err');
+        setRunTag('Paused / Error', 'err');
+        toast('floorStatus', e.message + ' — Upar "Resume Pipeline" dabakar wahin se aage badh sakte ho.', 'error');
+        log(curDesk ? 'Desk 0' + curDesk : 'Founder', e.message, 'err');
+        $('resumeBtn').style.display = 'inline-flex';
+      } finally {
+        $('stopBtn').style.display = 'none';
+        setGlobalBusy(null);
+      }
+    }
+
+    async function runSeoOnly() {
+      if (guardBusy('floorStatus')) return;
+      if (!run || (!run.long && !run.short)) {
+        toast('floorStatus', 'Pehle episode generate karein taaki script available ho.', 'error');
+        return;
+      }
+      setGlobalBusy('Desk 04: Gemini SEO');
+      setStep('seo', 'active');
+      setDesk(4, 'WORKING', 'Running Gemini SEO...', 40);
+      hideToast('floorStatus');
+      log('Desk 04', 'Running Gemini SEO only...');
+      try {
+        const seoRes = await apiPost('/api/agent/seo', {
+          topic: run.topic, plan_md: run.plan, long_md: run.long, short_md: run.short
+        });
+        run.seo = seoRes.seo_md;
+        renderMd('out-seo', run.seo);
+        switchOutTab('seo');
+        setDesk(4, 'DONE', 'YouTube & Instagram SEO updated.', 100);
+        setStep('seo', 'done');
+        log('Desk 04', 'Gemini SEO updated.', 'ok');
+        const s = await apiPost('/api/agent/save', {
+          topic: run.topic, plan_md: run.plan, long_md: run.long, short_md: run.short, seo_md: run.seo
+        });
+        setStep('save', 'done');
+        toast('floorStatus', 'Gemini SEO generated & saved to ' + s.saved_path, 'ok');
+      } catch (e) {
+        setDesk(4, 'ERROR', e.message, 0);
+        setStep('seo', 'err');
+        toast('floorStatus', 'SEO Error: ' + e.message, 'error');
+        log('Desk 04', 'SEO failed: ' + e.message, 'err');
+      } finally {
+        setGlobalBusy(null);
+      }
+    }
+
+    function currentText() {
+      if (!run) return '';
+      if (curOutTab === 'short') return run.short;
+      if (curOutTab === 'seo') return run.seo;
+      if (curOutTab === 'research') return lastResearch;
+      if (curOutTab === 'plan') return run.plan;
+      return run.long;
+    }
+    function copyAll(btn) {
+      const t = currentText();
+      if (!t) { btn.innerText = 'Empty'; setTimeout(() => btn.innerText = 'Copy Tab', 1200); return; }
+      copyText(t, btn);
+    }
+    function downloadCurrent() {
+      const t = currentText();
+      if (!t) return;
+      const blob = new Blob([t], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'haunttales_' + curOutTab + '.md';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    /* ================= Video Studio (Tool 2) ================= */
+    async function renderVideo() {
+      if (guardBusy('videoStatus')) return;
+      setGlobalBusy('Tool 2: Rendering MP4');
+      toast('videoStatus', 'Rendering MP4 video with FFmpeg (Ken Burns zoom + crossfade)... Please wait.', '');
+      log('Video Studio', 'Starting MP4 render (' + $('vidRatio').value + ')...');
+      try {
+        const res = await apiPost('/api/render-video', {
+          aspect_ratio: $('vidRatio').value,
+          images_dir: $('vidImages').value.trim(),
+          voiceover_path: $('vidVoice').value.trim(),
+          bgm_path: $('vidBgm').value.trim()
+        });
+        toast('videoStatus', 'Done! Video saved at: ' + res.video_path, 'ok');
+        log('Video Studio', 'MP4 ready: ' + res.video_path, 'ok');
+      } catch (e) {
+        toast('videoStatus', 'Render failed: ' + e.message, 'error');
+        log('Video Studio', 'Render failed: ' + e.message, 'err');
+      } finally {
+        setGlobalBusy(null);
+      }
+    }
+
+    /* ================= Analytics ================= */
+    async function loadAnalytics(silent) {
+      if (!silent) toast('analyticsStatus', 'Loading cached analytics...', '');
+      try {
+        const res = await fetch('/api/analytics');
+        if (!res.ok) throw new Error('Server error ' + res.status);
+        const data = await res.json();
+        const m = data.metrics || {};
+        cachedPosts = m.posts || [];
+        const synced = (m.fetched_at || 'Never').replace('T', ' ').slice(0, 16);
+
+        $('syncMeta').innerText = 'Tracked Reels: ' + (m.total_posts || cachedPosts.length || 0) + ' · Last Sync: ' + synced;
+        $('d1Reels').innerText = cachedPosts.length;
+        $('d1Sync').innerText = synced === 'Never' ? 'Never' : synced.slice(5);
+
+        let v = 0, s = 0, sv = 0;
+        cachedPosts.forEach(p => { v += num(p.views); s += num(p.shares); sv += num(p.saved); });
+        $('kpiPosts').innerText = cachedPosts.length;
+        $('kpiViews').innerText = v.toLocaleString();
+        $('kpiShares').innerText = s.toLocaleString();
+        $('kpiSaves').innerText = sv.toLocaleString();
+
+        renderMd('an-report', data.report || 'No analysis report yet. Click **Sync IG & Analyze Hooks**.');
+        drawCharts();
+        fillTranscripts();
+        renderTable();
+        hideToast('analyticsStatus');
+      } catch (e) {
+        toast('analyticsStatus', 'Analytics load failed: ' + e.message, 'error');
+      }
+    }
+
+    async function syncInstagram(origin) {
+      const targetToast = origin === 'room' ? 'analyticsStatus' : 'floorStatus';
+      if (guardBusy(targetToast)) return;
+      setGlobalBusy('Desk 01: Syncing IG');
+      setDesk(1, 'WORKING', 'Syncing Reels & transcribing via Whisper...', 20);
+      log('Desk 01', 'Syncing Instagram Reels & updating Hook Report...');
+      if (origin === 'room') toast('analyticsStatus', 'Syncing Instagram & running Whisper... Please wait.', '');
+
+      let pct = 20;
+      const tick = setInterval(() => { pct = Math.min(90, pct + 4); $('bar1').style.width = pct + '%'; }, 1500);
+      try {
+        await apiPost('/api/analytics/sync', {});
+        clearInterval(tick);
+        await loadAnalytics(true);
+        setDesk(1, 'DONE', 'Synced ' + cachedPosts.length + ' Reels. Hook report ready.', 100);
+        log('Desk 01', 'IG Sync complete (' + cachedPosts.length + ' Reels).', 'ok');
+        toast(targetToast, 'Instagram synced (' + cachedPosts.length + ' Reels) & Hook Report updated.', 'ok');
+      } catch (e) {
+        clearInterval(tick);
+        setDesk(1, 'ERROR', e.message, 0);
+        log('Desk 01', 'Sync failed: ' + e.message, 'err');
+        toast(targetToast, 'Sync failed: ' + e.message, 'error');
+      } finally {
+        setGlobalBusy(null);
+      }
+    }
+
+    function drawCharts() {
+      const top = [...cachedPosts].sort((a, b) => num(b.views) - num(a.views)).slice(0, 10);
+      const has = top.length > 0;
+      ['viewsChart', 'engageChart'].forEach(id => $(id).style.display = has ? 'block' : 'none');
+      $('viewsEmpty').style.display = has ? 'none' : 'block';
+      $('engageEmpty').style.display = has ? 'none' : 'block';
+      if (viewsChart) { viewsChart.destroy(); viewsChart = null; }
+      if (engageChart) { engageChart.destroy(); engageChart = null; }
+      if (!has) return;
+
+      const full = top.map(p => p.hook_line || '(no hook)');
+      const labels = full.map(h => cut(h, 24));
+      const tip = items => full[items[0].dataIndex];
+      const scales = {
+        x: { grid: { display: false }, ticks: { color: '#71717a', font: { size: 11 } } },
+        y: { grid: { color: '#27272a' }, ticks: { color: '#71717a', font: { size: 11 } } }
+      };
+
+      viewsChart = new Chart($('viewsChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Views', data: top.map(p => num(p.views)), backgroundColor: '#f59e0b', borderRadius: 5 }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { title: tip } } }, scales }
+      });
+      engageChart = new Chart($('engageChart'), {
+        type: 'bar',
+        data: { labels, datasets: [
+          { label: 'Shares', data: top.map(p => num(p.shares)), backgroundColor: '#10b981', borderRadius: 4 },
+          { label: 'Saves', data: top.map(p => num(p.saved)), backgroundColor: '#6366f1', borderRadius: 4 }
+        ] },
+        options: { plugins: { legend: { labels: { color: '#a1a1aa', font: { size: 11 } } }, tooltip: { callbacks: { title: tip } } }, scales }
+      });
+    }
+
+    function fillTranscripts() {
+      transcriptList = [...cachedPosts].sort((a, b) => num(b.views) - num(a.views));
+      const empty = transcriptList.length === 0;
+      $('transEmpty').style.display = empty ? 'block' : 'none';
+      $('transWrap').style.display = empty ? 'none' : 'block';
+      const sel = $('reelSelect');
+      sel.innerHTML = '';
+      transcriptList.forEach((p, i) => {
+        const o = document.createElement('option');
+        o.value = i;
+        o.textContent = num(p.views).toLocaleString() + ' Views · ' + num(p.shares) + ' Shares — ' + (p.hook_line || '').slice(0, 68);
+        sel.appendChild(o);
+      });
+      renderTranscript();
+    }
+    function curPost() { return transcriptList[Number($('reelSelect').value || 0)]; }
+    function renderTranscript() {
+      const p = curPost();
+      if (!p) return;
+      $('transMeta').innerText = 'Views: ' + num(p.views).toLocaleString() + ' · Shares: ' + num(p.shares) + ' · Saves: ' + num(p.saved) + ' · Date: ' + fmtDate(p);
+      $('transBody').innerText = p.transcript || 'No spoken transcript cached.';
+      const a = $('transLink');
+      const l = getLink(p);
+      if (l) { a.href = l; a.style.display = 'inline-flex'; } else a.style.display = 'none';
+    }
+    function copyCurrent(kind, btn) {
+      const p = curPost();
+      if (!p) return;
+      const text = kind === 'hook' ? (p.hook_line || '') : (p.transcript || '');
+      if (text) copyText(text, btn);
+    }
+
+    function sortVal(p, k) {
+      if (k === 'date') return dateVal(p);
+      if (k === 'rate') return rateVal(p);
+      return num(p[k]);
+    }
+    function sortBy(k) {
+      if (sortKey === k) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      else { sortKey = k; sortDir = 'desc'; }
+      renderTable();
+    }
+    function renderTable() {
+      const q = ($('tableFilter').value || '').toLowerCase();
+      const rows = cachedPosts.filter(p => (p.hook_line || '').toLowerCase().includes(q) || (p.transcript || '').toLowerCase().includes(q));
+      rows.sort((a, b) => { const d = sortVal(a, sortKey) - sortVal(b, sortKey); return sortDir === 'desc' ? -d : d; });
+      visibleRows = rows;
+      const empty = $('tableEmpty');
+      if (!rows.length) {
+        $('tableBody').innerHTML = '';
+        empty.style.display = 'block';
+        empty.innerText = cachedPosts.length ? 'No matching Reels.' : 'No Reel data cached yet.';
+      } else {
+        empty.style.display = 'none';
+        $('tableBody').innerHTML = rows.map((p, i) => {
+          const l = getLink(p);
+          return '<tr><td>' + esc(p.hook_line) + '</td><td>' + esc(fmtDate(p)) + '</td><td>' + num(p.views).toLocaleString() + '</td><td>' + num(p.shares) + '</td><td>' + num(p.saved) + '</td><td>' + num(p.likes) + '</td><td>' + num(p.comments) + '</td><td>' + (num(p.views) > 0 ? rateVal(p).toFixed(2) + '%' : '—') + '</td><td><div class="actions"><button class="btn btn-ghost btn-sm" data-i="' + i + '" onclick="copyRowHook(this)">Copy</button>' + (l ? '<a class="btn btn-ghost btn-sm" href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '') + '</div></td></tr>';
+        }).join('');
+      }
+      document.querySelectorAll('th.sortable').forEach(th => {
+        const on = th.dataset.key === sortKey;
+        th.classList.toggle('sorted', on);
+        const base = th.innerText.replace(/[ ▲▼]+$/, '');
+        th.innerText = on ? base + (sortDir === 'desc' ? ' ▼' : ' ▲') : base;
+      });
+    }
+    function copyRowHook(btn) {
+      const r = visibleRows[Number(btn.dataset.i)];
+      if (r) copyText(r.hook_line || '', btn);
+    }
+
+    /* ================= Archive ================= */
+    async function loadArchiveList() {
+      try {
+        const res = await fetch('/api/packages');
+        const data = await res.json();
+        const files = data.files || [];
+        $('archiveSelect').innerHTML = files.map(f => '<option value="' + esc(f) + '">' + esc(f) + '</option>').join('');
+        if (files.length) loadArchiveFile();
+        else $('archivePreview').innerHTML = '<div class="empty">Abhi koi saved package nahi hai.</div>';
+      } catch (e) {
+        $('archivePreview').innerHTML = '<div class="empty">Load failed: ' + esc(e.message) + '</div>';
+      }
+    }
+    async function loadArchiveFile() {
+      const f = $('archiveSelect').value;
+      if (!f) return;
+      try {
+        const res = await fetch('/api/packages/' + encodeURIComponent(f));
+        const data = await res.json();
+        if (data.status === 'ok') renderMd('archivePreview', data.content);
+        else $('archivePreview').innerHTML = '<div class="empty">' + esc(data.message || 'Could not open file.') + '</div>';
+      } catch (e) {
+        $('archivePreview').innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
+      }
+    }
+
+    /* ================= Boot ================= */
+    log('Founder', 'Studio ready. 4 Desks online (IG Analyst, Scriptwriter, Reels, Gemini SEO).', 'ok');
+    setDesk(2, 'WAITING', 'Waiting for your topic.', 0);
+    loadAnalytics(true).then(() => {
+      log('Desk 01', 'Loaded ' + cachedPosts.length + ' cached Reels.', 'ok');
+    });
+  </script>
+</body>
+</html>

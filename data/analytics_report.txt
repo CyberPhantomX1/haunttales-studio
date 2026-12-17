@@ -1,0 +1,43 @@
+HAUNTTALES DESK 01 - ANALYTICS & NEXT-EPISODE STRATEGY
+Generated: 2026-12-13T14:00:36.312341  (LLM used: False)
+
+Reels analysed: 31 | transcript coverage: 100% | retention metric: yes
+
+Hook patterns (top vs bottom Reels):
+  - has_number: 33% vs 22%
+  - true_story_claim: 0% vs 0%
+  - direct_address_warning: 11% vs 22%
+  - time_place_anchor: 33% vs 44%
+
+Best hooks:
+  - दोस्तो, आज हम कुछ और खौफनाक facts और myths को तलाशेंगे जो urban legends के रूप में मशूर हैं. Fact No. 1. The Vanishing Hitchhiker (views 0, shares 0, saves 0)
+  - जटिंगा असाम हर साल यहां रात के वक्त हजारों पक्षी अपने आपको मार लेते हैं ये एक ऐसी घटना है जो दुनिया भर के वैज्ञानिकों (views 0, shares 0, saves 0)
+  - अगर तुम रात को तीन बजे के आसपास बिना वज़े उठ जाते हो, तो ये सुनो. इस ताइम पे तुम्हारा ब्रेन एक हाइपर वेरनस मोड (views 0, shares 0, saves 0)
+
+Weakest hooks:
+  - रात के दो बजे, हॉस्पिटल के अंदर अचानक एक पुरानी इमर्जनसी बेल बजने लगी. लेकिन सबसे डरावनी बात, हॉस्पिटल को 15 साल पहले ही बंद (views 1951)
+  - हर घर में एक दादी होती है, जो कहती है नजर लग जाएगी और आप हस देते हैं। मैं भी हसा था। मेरी बड़ी बहन (views 1703)
+  - हिमालय की एक चोटी पर आज भी प्लुटोनियम से चलने वाला एक जासूसी यंद्र कहीं बर्फ में दबा है और उसे ढूनने की हर कोशिश (views 783)
+
+Pacing: {"median_words_top": 129, "median_words_bottom": 201, "median_opening_words_top": 25, "median_opening_words_bottom": 25}
+
+NEXT-EPISODE HOOK:
+  - Style: has_number
+  - Opening angle: 
+
+STORY STRUCTURE:
+  - Pacing: {"median_words_top": 129, "median_words_bottom": 201, "median_opening_words_top": 25, "median_opening_words_bottom": 25}
+  - Tension: 
+
+YOUTUBE LONG-FORM:
+  - Format: None
+  - Target minutes: None
+
+INSTAGRAM REEL FUNNEL:
+  - Concept: None
+  - Cliffhanger: None
+  - CTA to YouTube: None
+  - Caption hook: None
+
+VERIFICATION NOTES:
+  - LLM unavailable: no story research performed.

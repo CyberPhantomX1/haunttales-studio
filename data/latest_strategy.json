@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-12-11T21:55:58.290945",
+  "llm_used": false,
+  "errors": [
+    "LLM step failed: Groq API Error (429) on openai/gpt-oss-20b: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m9jp41m7e45s3y3nvkx9w44t` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199214, Requested 4846. Please try again in 29m13.919999999s. Need more tokens? Upgrade to Dev Tier today at ht"
+  ],
+  "insights": {
+    "sufficient_data": true,
+    "reel_count": 31,
+    "transcript_coverage": 1.0,
+    "retention_metric_available": true,
+    "pattern_lift": [
+      {
+        "pattern": "has_number",
+        "top_rate": 0.33,
+        "bottom_rate": 0.22,
+        "lift": 0.11
+      },
+      {
+        "pattern": "true_story_claim",
+        "top_rate": 0.0,
+        "bottom_rate": 0.0,
+        "lift": 0.0
+      },
+      {
+        "pattern": "direct_address_warning",
+        "top_rate": 0.11,
+        "bottom_rate": 0.22,
+        "lift": -0.11
+      },
+      {
+        "pattern": "time_place_anchor",
+        "top_rate": 0.33,
+        "bottom_rate": 0.44,
+        "lift": -0.11
+      },
+      {
+        "pattern": "local_identity",
+        "top_rate": 0.0,
+        "bottom_rate": 0.11,
+        "lift": -0.11
+      },
+      {
+        "pattern": "question",
+        "top_rate": 0.11,
+        "bottom_rate": 0.33,
+        "lift": -0.22
+      }
+    ],
+    "pacing": {
+      "median_words_top": 129,
+      "median_words_bottom": 187,
+      "median_opening_words_top": 25,
+      "median_opening_words_bottom": 25
+    },
+    "top_reels": [
+      {
+        "hook": "दोस्तो, आज हम कुछ और खौफनाक facts और myths को तलाशेंगे जो urban legends के रूप में मशूर हैं. Fact No. 1. The Vanishing Hitchhiker",
+        "views": 0,
+        "shares": 0,
+        "saved": 0,
+        "score": 6.5,
+        "permalink": "https://www.instagram.com/reel/C9g-3dYq9Ij/"
+      },
+      {
+        "hook": "जटिंगा असाम हर साल यहां रात के वक्त हजारों पक्षी अपने आपको मार लेते हैं ये एक ऐसी घटना है जो दुनिया भर के वैज्ञानिकों",
+        "views": 0,
+        "shares": 0,
+        "saved": 0,
+        "score": 4.0,
+        "permalink": "https://www.instagram.com/reel/C-VZDxwqtGb/"
+      },
+      {
+        "hook": "अगर तुम रात को तीन बजे के आसपास बिना वज़े उठ जाते हो, तो ये सुनो. इस ताइम पे तुम्हारा ब्रेन एक हाइपर वेरनस मोड",
+        "views": 0,
+        "shares": 0,
+        "saved": 0,
+        "score": 3.5,
+        "permalink": "https://www.instagram.com/reel/DRgzDJYilt3/"
+      },
+      {
+        "hook": "کدارنات کے راستے پر ٹریکرز کو ایک عجیب نیم بتایا جاتا ہے سورج ڈھلنے کے بعد کسی کو آواز مت دینا دو ہزار اٹھارہ میں",
+        "views": 811,
+        "shares": 24,
+        "saved": 2,
+        "score": 0.1632,
+        "permalink": "https://www.instagram.com/reel/DUKVp7-imaU/"
+      },
+      {
+        "hook": "सोचो, अगर यह ड्यूटी तुम्हारी होती, तुम्हें नगर निगम के जल्विभाग में टंकी नंबर 17, सेक्टर 4 की नाइट ड्यूटी मिलती। यह जगहा पिछले 20",
+        "views": 856,
+        "shares": 29,
+        "saved": 1,
+        "score": 0.1464,
+        "permalink": "https://www.instagram.com/reel/DTIQ9GiCn1g/"
+      }
+    ],
+    "bottom_reels": [
+      {
+        "hook": "हर घर में एक दादी होती है, जो कहती है नजर लग जाएगी और आप हस देते हैं। मैं भी हसा था। मेरी बड़ी बहन",
+        "views": 1633,
+        "shares": 0,
+        "saved": 4,
+        "score": 0.0211,
+        "permalink": "https://www.instagram.com/reel/DgaF0T8hRha/"
+      },
+      {
+        "hook": "रात के दो बजे, हॉस्पिटल के अंदर अचानक एक पुरानी इमर्जनसी बेल बजने लगी. लेकिन सबसे डरावनी बात, हॉस्पिटल को 15 साल पहले ही बंद",
+        "views": 1930,
+        "shares": 0,
+        "saved": 3,
+        "score": 0.0209,
+        "permalink": "https://www.instagram.com/reel/Dfms2GnhDsL/"
+      },
+      {
+        "hook": "बच्चे को काला टीका लगाया, फिर भी वो बीमार पड़ गया, क्यूं? मेरे छोटे भाई को पूरा महला प्यार करता था, हर कोई कहता, कितना",
+        "views": 231,
+        "shares": 0,
+        "saved": 1,
+        "score": 0.0191,
+        "permalink": "https://www.instagram.com/reel/DgSXdXjBmiU/"
+      },
+      {
+        "hook": "हिमालय की एक चोटी पर आज भी प्लुटोनियम से चलने वाला एक जासूसी यंद्र कहीं बर्फ में दबा है और उसे ढूनने की हर कोशिश",
+        "views": 745,
+        "shares": 0,
+        "saved": 0,
+        "score": 0.0182,
+        "permalink": "https://www.instagram.com/reel/DgKpGdgBfkU/"
+      },
+      {
+        "hook": "क्या एक सो साल पुरानी मौत आज भी किसी होटल के कमरों में भटक सकती है? मसूरी के मशहूर सवाय होटल में 1911 में एक",
+        "views": 632,
+        "shares": 1,
+        "saved": 0,
+        "score": 0.0162,
+        "permalink": "https://www.instagram.com/reel/DVsONVXEWMw/"
+      }
+    ],
+    "top_transcript_excerpts": [
+      "दोस्तो, आज हम कुछ और खौफनाक facts और myths को तलाशेंगे जो urban legends के रूप में मशूर हैं. Fact No. 1. The Vanishing Hitchhiker कहते हैं कई रास्ते पर एक hitchhiker का भूत दिखता है. लोगों को वो ride के लिए request करता है, पार destination पे पहुंचने से पहले ही घायब हो जाता है. क्या आपने कभी इस लेजिन्ड के बारे में सुना है? Myth No. 2 The Lady in White ये कहानी दुनिया के कई हिसन में मिलती है एक औरत सेफ्ट कपडों में सडक के किनारे या कबरिस्तान के पास नजर आती है कहते हैं कि ये उनकी आत्मा है जो किसी अ",
+      "जटिंगा असाम हर साल यहां रात के वक्त हजारों पक्षी अपने आपको मार लेते हैं ये एक ऐसी घटना है जो दुनिया भर के वैज्ञानिकों को परेशान कर रही है कुछ लोग पूछते हैं कि यहां कुछ असाधारन गतिविधी होती है ये राज क्या है जो पक्षियों को अपनी जान लेने पर मजबूर करता है इस राज का सच क्या है क्या आप जानते हैं कॉमेंट सेक्षन में बताए बाकी वीडियो को लाइक, शेर और फॉलो करना ना भूले",
+      "अगर तुम रात को तीन बजे के आसपास बिना वज़े उठ जाते हो, तो ये सुनो. इस ताइम पे तुम्हारा ब्रेन एक हाइपर वेरनस मोड में चला जाता है, जिसमें तुम सबसे हलकी आवाज भी सुन सकते हो. कई लोग कहते हैं कि इस वक्त उन्हें footsteps या फिर कोई whisper सुनाई देता है जब room में कोई होता भी नहीं Science कहता है ये brain का illusion है पर कई cultures इसे devils are बोलते है अगर तुम भी कभी 3 a.m. में उठे हो comment section में जरूर बताना और follow करना मत भूलना"
+    ]
+  },
+  "research": {
+    "documented": [],
+    "oral_folklore": [],
+    "unverified_leads": [],
+    "verification_notes": [
+      "LLM unavailable: no story research performed."
+    ]
+  },
+  "strategy": {
+    "hook": {
+      "style": "has_number",
+      "opening_angle": "",
+      "sample_hooks_hi": [],
+      "avoid": []
+    },
+    "structure": {
+      "beats": [],
+      "pacing_notes": "{\"median_words_top\": 129, \"median_words_bottom\": 187, \"median_opening_words_top\": 25, \"median_opening_words_bottom\": 25}",
+      "tension_build": ""
+    },
+    "youtube_longform": {},
+    "reel_funnel": {},
+    "topic_recommendations": []
+  }
+}
